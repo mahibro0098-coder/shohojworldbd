@@ -143,6 +143,7 @@
             border-radius: 8px;
             padding: 20px;
             text-align: center;
+            margin-bottom: 15px;
         }
 
         .welcome-box h3 {
@@ -378,8 +379,9 @@
             color: #555;
         }
 
-        .admin-panel-card {
+        .admin-panel-card, .admin-user-panel-card {
             text-align: center;
+            margin-top: 15px;
         }
 
         .admin-panel-button {
@@ -391,6 +393,7 @@
             font-size: 15px;
             cursor: pointer;
             transition: background-color 0.3s ease;
+            margin-bottom: 10px;
         }
 
         .admin-panel-button:hover {
@@ -457,6 +460,8 @@
             text-align: center;
             max-width: 300px;
             width: 90%;
+            max-height: 80vh; /* Limit height for scrollable content */
+            overflow-y: auto;
         }
 
         .popup-content h3 {
@@ -468,7 +473,8 @@
 
         .popup-content input[type="password"],
         .popup-content input[type="text"],
-        .popup-content input[type="number"] {
+        .popup-content input[type="number"],
+        .popup-content select {
             width: calc(100% - 20px);
             padding: 10px;
             margin-bottom: 15px;
@@ -493,7 +499,7 @@
             background-color: #bbb;
         }
 
-        #withdrawal-requests-list {
+        #withdrawal-requests-list, #admin-user-list {
             list-style: none;
             padding: 0;
             margin-top: 20px;
@@ -504,7 +510,7 @@
             padding-top: 15px;
         }
 
-        #withdrawal-requests-list li {
+        #withdrawal-requests-list li, #admin-user-list li {
             background-color: #f9f9f9;
             border: 1px solid #eee;
             border-radius: 5px;
@@ -530,12 +536,35 @@
             margin-right: 5px;
         }
 
-        #withdrawal-requests-list li .request-details {
+        #withdrawal-requests-list li .request-details, #admin-user-list li .user-details {
             flex-grow: 1;
         }
 
-        #withdrawal-requests-list li .request-details p {
+        #withdrawal-requests-list li .request-details p, #admin-user-list li .user-details p {
             margin: 0;
+        }
+
+        /* Telegram Join Box */
+        .telegram-join-box {
+            background: linear-gradient(to right, #0088cc, #4CAF50); /* Telegram-like gradient */
+            color: #fff;
+            border-radius: 8px;
+            padding: 15px;
+            text-align: center;
+            margin-top: 15px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+            cursor: pointer;
+            transition: transform 0.2s ease-in-out;
+        }
+
+        .telegram-join-box:hover {
+            transform: translateY(-3px);
+        }
+
+        .telegram-join-box h4 {
+            margin: 0;
+            font-size: 18px;
+            font-weight: 600;
         }
     </style>
 </head>
@@ -570,6 +599,10 @@
                         <button class="gradient-button" onclick="changeSection('earn')">Start Earning Now &#x27A4;</button>
                     </div>
                 </div>
+
+                <a href="https://t.me/shohojworldbd" target="_blank" class="telegram-join-box">
+                    <h4>Telegram Channel Join</h4>
+                </a>
 
                 <div class="stats-grid">
                     <div class="stat-box">
@@ -659,7 +692,7 @@
                         <input type="number" id="amount" placeholder="Enter amount to withdraw">
                         <label for="address">Number</label>
                         <input type="text" id="address" placeholder="Enter your wallet number">
-                        <button class="gradient-button">Submit Request &#x27A4;</button>
+                        <button class="gradient-button" onclick="submitWithdrawalRequest()">Submit Request &#x27A4;</button>
                     </div>
                 </div>
             </section>
@@ -690,6 +723,9 @@
                 <div class="card admin-panel-card">
                     <button class="admin-panel-button" onclick="showAdminPanel()">Admin Panel</button>
                 </div>
+                 <div class="card admin-user-panel-card">
+                    <button class="admin-panel-button" onclick="showAdminUserPanel()">Admin User Panel</button>
+                </div>
             </section>
 
             <!-- Admin Panel Popup -->
@@ -708,14 +744,29 @@
                 <div class="popup-content">
                     <h3>Admin Actions</h3>
                     <input type="text" id="admin-uid-input" placeholder="User UID">
-                    <input type="number" id="admin-balance-amount" placeholder="Amount to add (BDT)">
-                    <button class="gradient-button" onclick="addBalanceToUser()">Add Balance</button>
+                    <input type="number" id="admin-balance-amount" placeholder="Amount (BDT)">
+                    <select id="admin-balance-action">
+                        <option value="add">Add Balance</option>
+                        <option value="subtract">Subtract Balance</option>
+                    </select>
+                    <button class="gradient-button" onclick="updateUserBalance()">Apply Balance Change</button>
+                    
                     <h4>Withdrawal Requests</h4>
                     <ul id="withdrawal-requests-list">
                         <!-- Withdrawal requests will appear here -->
-                        <li>No pending requests.</li>
                     </ul>
                     <button class="cancel-button" onclick="hideAdminInterface()">Close Admin</button>
+                </div>
+            </div>
+
+            <!-- Admin User Panel Popup -->
+            <div id="admin-user-panel" class="popup-overlay">
+                <div class="popup-content">
+                    <h3>All Users</h3>
+                    <ul id="admin-user-list">
+                        <!-- User list will be populated here -->
+                    </ul>
+                    <button class="cancel-button" onclick="hideAdminUserPanel()">Close User Panel</button>
                 </div>
             </div>
 
@@ -745,6 +796,9 @@
         </footer>
     </div>
 
+    <!-- GigaPub Ad Script -->
+    <script src="https://ad.gigapub.tech/script?id=3802"></script>
+
     <script>
         document.addEventListener('DOMContentLoaded', async () => {
             const appSections = document.querySelectorAll('.app-section');
@@ -766,9 +820,11 @@
             const adminPasswordInput = document.getElementById('admin-password');
             const adminErrorMessage = document.getElementById('admin-error-message');
             const withdrawalRequestsList = document.getElementById('withdrawal-requests-list');
+            const adminUserPanel = document.getElementById('admin-user-panel');
+            const adminUserList = document.getElementById('admin-user-list');
 
             // --- Static Data (In a real app, this would come from a backend/database) ---
-            let user = {
+            let currentUser = {
                 name: "Loading...", // Will be updated from Telegram
                 username: "loadinguser", // Will be updated from Telegram
                 profilePic: "https://via.placeholder.com/80", // Default, will be updated from Telegram
@@ -782,6 +838,36 @@
                 dailyTaskLimit: 50,
                 weeklyActivity: [0, 0, 0, 0, 0, 0, 0] // Sun, Mon, Tue, Wed, Thu, Fri, Sat (today)
             };
+
+            // In a real app, 'allUsers' would be fetched from a database
+            let allUsers = [
+                // Start with the current user
+                currentUser,
+                // Add some dummy users for demonstration in Admin User Panel
+                {
+                    name: "Dummy User 1",
+                    username: "dummy1",
+                    uid: "UID-DUM1",
+                    currentBalance: 15.50,
+                    totalEarnings: 30.25,
+                    adsWatched: 150,
+                    referrals: 5,
+                    telegramId: "1000000001",
+                    profilePic: "https://via.placeholder.com/80/FF5733/FFFFFF?text=D1"
+                },
+                {
+                    name: "Another User",
+                    username: "another_user",
+                    uid: "UID-ANU2",
+                    currentBalance: 5.00,
+                    totalEarnings: 12.00,
+                    adsWatched: 80,
+                    referrals: 2,
+                    telegramId: "1000000002",
+                    profilePic: "https://via.placeholder.com/80/33FF57/FFFFFF?text=AU"
+                }
+            ];
+
             const ADMIN_PASS = "Mahi01715412";
             let pendingWithdrawals = [];
             // --- End Static Data ---
@@ -793,17 +879,11 @@
                 // Your backend server would then use the Telegram Bot API (with your token)
                 // to get user info for the provided telegramId.
 
-                // Example of a hypothetical backend API call:
-                // const response = await fetch(`/api/telegram-user-info?id=${telegramId}`);
-                // const data = await response.json();
-                // return data; // Expected: { name: "...", username: "...", profilePicUrl: "..." }
-
                 console.log(`Simulating fetching Telegram info for ID: ${telegramId}`);
 
                 // Simulate a delay and return mock data for demonstration
                 return new Promise(resolve => {
                     setTimeout(() => {
-                        // This data should come from your backend after interacting with Telegram API
                         if (telegramId === "5697990319") { // Replace with actual logic to match user ID
                             resolve({
                                 name: "A M IMRAN",
@@ -819,20 +899,22 @@
 
             function updateUI() {
                 // Update header info across sections
-                document.querySelectorAll('.user-name-header').forEach(el => el.textContent = user.name);
-                document.querySelectorAll('.profile-pic-small').forEach(el => el.src = user.profilePic);
+                document.querySelectorAll('.user-name-header').forEach(el => el.textContent = currentUser.name);
+                document.querySelectorAll('.profile-pic-small').forEach(el => el.src = currentUser.profilePic);
+                document.querySelectorAll('.balance-header').forEach(el => el.textContent = `BDT ${currentUser.currentBalance.toFixed(2)}`);
+
 
                 // Home Section
-                homeTotalEarnings.textContent = user.totalEarnings.toFixed(2);
-                homeAdsWatched.textContent = user.adsWatched;
-                document.getElementById('home-referrals').textContent = user.referrals;
-                document.getElementById('welcome-username').textContent = user.name;
+                homeTotalEarnings.textContent = currentUser.totalEarnings.toFixed(2);
+                homeAdsWatched.textContent = currentUser.adsWatched;
+                document.getElementById('home-referrals').textContent = currentUser.referrals;
+                document.getElementById('welcome-username').textContent = currentUser.name;
 
                 // Earn Section
-                earnHeaderBalance.textContent = user.currentBalance.toFixed(2);
-                completedTasksSpan.textContent = `Completed: ${user.todayTasksCompleted}`;
-                totalTasksSpan.textContent = `Total Tasks: ${user.dailyTaskLimit}`;
-                if (user.todayTasksCompleted >= user.dailyTaskLimit) {
+                earnHeaderBalance.textContent = currentUser.currentBalance.toFixed(2);
+                completedTasksSpan.textContent = `Completed: ${currentUser.todayTasksCompleted}`;
+                totalTasksSpan.textContent = `Total Tasks: ${currentUser.dailyTaskLimit}`;
+                if (currentUser.todayTasksCompleted >= currentUser.dailyTaskLimit) {
                     watchAdButton.classList.remove('active-button');
                     watchAdButton.classList.add('disabled-button');
                     watchAdButton.textContent = 'Tasks Completed Today!';
@@ -846,22 +928,23 @@
                 updateWeeklyChart();
 
                 // Withdraw Section
-                withdrawHeaderBalance.textContent = user.currentBalance.toFixed(2);
-                availableBalanceAmount.textContent = user.currentBalance.toFixed(2);
+                withdrawHeaderBalance.textContent = currentUser.currentBalance.toFixed(2);
+                availableBalanceAmount.textContent = currentUser.currentBalance.toFixed(2);
 
                 // Profile Section
-                profileHeaderBalance.textContent = user.currentBalance.toFixed(2);
-                document.getElementById('profile-pic-large').src = user.profilePic; // Assuming a large profile pic element
-                document.getElementById('profile-name').textContent = user.name;
-                document.getElementById('profile-username').textContent = `@${user.username}`;
-                document.getElementById('profile-current-balance').textContent = user.currentBalance.toFixed(2);
-                document.getElementById('profile-total-earnings').textContent = user.totalEarnings.toFixed(2);
-                document.getElementById('profile-total-ads').textContent = user.adsWatched;
-                document.getElementById('profile-total-referrals').textContent = user.referrals;
-                document.getElementById('profile-uid').textContent = user.uid;
+                profileHeaderBalance.textContent = currentUser.currentBalance.toFixed(2);
+                document.getElementById('profile-pic-large').src = currentUser.profilePic; // Assuming a large profile pic element
+                document.getElementById('profile-name').textContent = currentUser.name;
+                document.getElementById('profile-username').textContent = `@${currentUser.username}`;
+                document.getElementById('profile-current-balance').textContent = currentUser.currentBalance.toFixed(2);
+                document.getElementById('profile-total-earnings').textContent = currentUser.totalEarnings.toFixed(2);
+                document.getElementById('profile-total-ads').textContent = currentUser.adsWatched;
+                document.getElementById('profile-total-referrals').textContent = currentUser.referrals;
+                document.getElementById('profile-uid').textContent = currentUser.uid;
 
-                // Update admin panel withdrawal requests
+                // Update admin panel withdrawal requests and user list
                 updateAdminWithdrawalRequests();
+                updateAdminUserList();
             }
 
             function updateWeeklyChart() {
@@ -869,9 +952,8 @@
                 const todayIndex = new Date().getDay(); // 0 for Sunday, 6 for Saturday
 
                 bars.forEach((bar, index) => {
-                    const heightPercentage = (user.weeklyActivity[index] / user.dailyTaskLimit) * 100;
+                    const heightPercentage = (currentUser.weeklyActivity[index] / currentUser.dailyTaskLimit) * 100;
                     bar.style.height = `${Math.min(heightPercentage, 100)}%`; // Cap at 100%
-                    // bar.textContent = user.weeklyActivity[index] > 0 ? user.weeklyActivity[index] : ''; // Show count on bar if > 0
 
                     // Highlight today's bar
                     if (index === todayIndex) {
@@ -909,18 +991,42 @@
 
             // "Watch Ad & Earn" functionality
             watchAdButton.addEventListener('click', () => {
-                if (user.todayTasksCompleted < user.dailyTaskLimit) {
-                    user.todayTasksCompleted++;
-                    user.adsWatched++;
-                    user.currentBalance += 0.1; // 0.1 BDT per ad
-                    user.totalEarnings += 0.1;
-
-                    // Update today's activity in weekly chart
-                    const todayIndex = new Date().getDay();
-                    user.weeklyActivity[todayIndex] = user.todayTasksCompleted;
-
-                    updateUI();
+                if (currentUser.todayTasksCompleted >= currentUser.dailyTaskLimit) {
+                    alert('You have completed all tasks for today!');
+                    return;
                 }
+
+                // Show GigaPub Ad
+                window.showGiga()
+                    .then(() => {
+                        console.log("Ad viewed successfully.");
+                        // Simulate ad view duration check for 10 seconds
+                        let adWatchTime = 0;
+                        const adInterval = setInterval(() => {
+                            adWatchTime += 1000; // Increment by 1 second
+                            console.log(`Ad watched for ${adWatchTime / 1000} seconds.`);
+                            if (adWatchTime >= 10000) { // 10 seconds
+                                clearInterval(adInterval);
+                                // Reward logic after 10 seconds
+                                currentUser.todayTasksCompleted++;
+                                currentUser.adsWatched++;
+                                currentUser.currentBalance += 0.1; // 0.1 BDT per ad
+                                currentUser.totalEarnings += 0.1;
+
+                                // Update today's activity in weekly chart
+                                const todayIndex = new Date().getDay();
+                                currentUser.weeklyActivity[todayIndex] = currentUser.todayTasksCompleted;
+
+                                updateUI();
+                                alert('You earned 0.1 BDT!');
+                            }
+                        }, 1000); // Check every second
+
+                    })
+                    .catch(e => {
+                        console.error("Ad failed to load or was closed:", e);
+                        alert('Failed to load ad or ad was closed before completion. Please try again.');
+                    });
             });
 
             // Admin Panel Functions
@@ -948,26 +1054,51 @@
                 adminInterface.classList.remove('active');
             };
 
-            window.addBalanceToUser = () => {
+            window.updateUserBalance = () => {
                 const uid = document.getElementById('admin-uid-input').value.trim();
                 const amount = parseFloat(document.getElementById('admin-balance-amount').value);
+                const action = document.getElementById('admin-balance-action').value;
 
-                // In a real application, you'd find the user by UID in your database
-                // For this static example, we'll just modify the current user if UID matches
-                if (uid === user.uid && !isNaN(amount) && amount > 0) {
-                    user.currentBalance += amount;
-                    user.totalEarnings += amount; // Assuming added balance also counts towards total earnings
-                    alert(`Added ${amount.toFixed(2)} BDT to user ${uid} (Client-side demo only).`);
+                if (!uid || isNaN(amount) || amount <= 0) {
+                    alert('Please enter a valid UID and a positive amount.');
+                    return;
+                }
+
+                // Find the user to update. In a real app, this would be a backend call.
+                const userToUpdate = allUsers.find(u => u.uid === uid);
+
+                if (userToUpdate) {
+                    if (action === "add") {
+                        userToUpdate.currentBalance += amount;
+                        userToUpdate.totalEarnings += amount; // Assume added balance counts as earnings
+                        alert(`Added ${amount.toFixed(2)} BDT to user ${uid}.`);
+                    } else if (action === "subtract") {
+                        if (userToUpdate.currentBalance >= amount) {
+                            userToUpdate.currentBalance -= amount;
+                            // Optionally adjust total earnings if subtracting from past earnings
+                            // userToUpdate.totalEarnings -= amount;
+                            alert(`Subtracted ${amount.toFixed(2)} BDT from user ${uid}.`);
+                        } else {
+                            alert(`User ${uid} has insufficient balance to subtract ${amount.toFixed(2)} BDT.`);
+                            return;
+                        }
+                    }
+                    // If the updated user is the current logged-in user, refresh UI
+                    if (userToUpdate.uid === currentUser.uid) {
+                        currentUser = {...userToUpdate}; // Update currentUser reference
+                        updateUI();
+                    }
+                    // Clear inputs
                     document.getElementById('admin-uid-input').value = '';
                     document.getElementById('admin-balance-amount').value = '';
-                    updateUI();
                 } else {
-                    alert('Invalid UID or amount. (Only current user UID works in this demo)');
+                    alert('User not found with that UID.');
                 }
             };
 
+
             // Simulate withdrawal request (in a real app this would go to a backend)
-            document.querySelector('#withdraw-section .gradient-button').addEventListener('click', () => {
+            window.submitWithdrawalRequest = () => {
                 const amount = parseFloat(document.getElementById('amount').value);
                 const number = document.getElementById('address').value.trim();
 
@@ -975,7 +1106,7 @@
                     alert('Minimum withdrawal amount is BDT 10.');
                     return;
                 }
-                if (user.currentBalance < amount) {
+                if (currentUser.currentBalance < amount) {
                     alert('Insufficient balance.');
                     return;
                 }
@@ -984,11 +1115,12 @@
                     return;
                 }
 
-                user.currentBalance -= amount; // Deduct immediately for demo
+                // Deduct immediately for demo, but in real app, only deduct on approval
+                currentUser.currentBalance -= amount;
                 const withdrawalId = 'WDR-' + Date.now();
                 pendingWithdrawals.push({
                     id: withdrawalId,
-                    uid: user.uid,
+                    uid: currentUser.uid,
                     amount: amount.toFixed(2),
                     method: 'NAGAD',
                     number: number,
@@ -999,7 +1131,7 @@
                 document.getElementById('address').value = '';
                 updateUI(); // Update balances
                 updateAdminWithdrawalRequests(); // Admin panel gets notification (in demo, it's just updated list)
-            });
+            };
 
             function updateAdminWithdrawalRequests() {
                 if (withdrawalRequestsList) {
@@ -1018,8 +1150,8 @@
                                 <p><strong>Time:</strong> ${req.timestamp}</p>
                             </div>
                             <div>
-                                <button class="approve" data-id="${req.id}">Approve</button>
-                                <button class="reject" data-id="${req.id}">Reject</button>
+                                <button class="approve" data-id="${req.id}" data-uid="${req.uid}" data-amount="${req.amount}">Approve</button>
+                                <button class="reject" data-id="${req.id}" data-uid="${req.uid}" data-amount="${req.amount}">Reject</button>
                             </div>
                         `;
                         withdrawalRequestsList.appendChild(li);
@@ -1028,27 +1160,78 @@
                     withdrawalRequestsList.querySelectorAll('.approve').forEach(button => {
                         button.addEventListener('click', (e) => {
                             const idToApprove = e.target.dataset.id;
+                            const reqAmount = parseFloat(e.target.dataset.amount);
+                            const reqUid = e.target.dataset.uid;
+
+                            // In a real app, you'd process the actual money transfer here
                             pendingWithdrawals = pendingWithdrawals.filter(req => req.id !== idToApprove);
-                            alert(`Withdrawal ${idToApprove} approved! (No actual money transfer in demo)`);
+                            alert(`Withdrawal ${idToApprove} for ${reqUid} approved! (Funds transferred externally)`);
                             updateAdminWithdrawalRequests();
+                            updateUI(); // Refresh UI if current user's balance was modified for demo
                         });
                     });
 
                     withdrawalRequestsList.querySelectorAll('.reject').forEach(button => {
                         button.addEventListener('click', (e) => {
                             const idToReject = e.target.dataset.id;
-                            // In a real app, you might re-add the balance to the user
-                            const rejectedReq = pendingWithdrawals.find(req => req.id === idToReject);
-                            if (rejectedReq) {
-                                 // Simulate refunding balance
-                                // user.currentBalance += parseFloat(rejectedReq.amount);
-                                // user.totalEarnings += parseFloat(rejectedReq.amount); // Adjust if necessary
+                            const reqAmount = parseFloat(e.target.dataset.amount);
+                            const reqUid = e.target.dataset.uid;
+
+                            const rejectedReqIndex = pendingWithdrawals.findIndex(req => req.id === idToReject);
+                            if (rejectedReqIndex > -1) {
+                                const rejectedReq = pendingWithdrawals[rejectedReqIndex];
+                                // Refund balance to the user
+                                const userToRefund = allUsers.find(u => u.uid === reqUid);
+                                if (userToRefund) {
+                                    userToRefund.currentBalance += parseFloat(rejectedReq.amount);
+                                    alert(`Withdrawal ${idToReject} rejected. BDT ${rejectedReq.amount} refunded to user ${reqUid}.`);
+                                    // If the refunded user is the current user, update their UI
+                                    if (userToRefund.uid === currentUser.uid) {
+                                        currentUser = {...userToRefund};
+                                        updateUI();
+                                    }
+                                } else {
+                                    alert(`Withdrawal ${idToReject} rejected. User ${reqUid} not found for refund.`);
+                                }
+                                pendingWithdrawals.splice(rejectedReqIndex, 1); // Remove from pending list
                             }
-                            pendingWithdrawals = pendingWithdrawals.filter(req => req.id !== idToReject);
-                            alert(`Withdrawal ${idToReject} rejected! (Balance needs manual refunding in demo)`);
+
                             updateAdminWithdrawalRequests();
                             updateUI(); // Reflect any balance changes
                         });
+                    });
+                }
+            }
+
+            // Admin User Panel Functions
+            window.showAdminUserPanel = () => {
+                adminUserPanel.classList.add('active');
+                updateAdminUserList();
+            };
+
+            window.hideAdminUserPanel = () => {
+                adminUserPanel.classList.remove('active');
+            };
+
+            function updateAdminUserList() {
+                if (adminUserList) {
+                    adminUserList.innerHTML = ''; // Clear existing list
+                    if (allUsers.length === 0) {
+                        adminUserList.innerHTML = '<li>No users registered.</li>';
+                        return;
+                    }
+                    allUsers.forEach(user => {
+                        const li = document.createElement('li');
+                        li.innerHTML = `
+                            <div class="user-details">
+                                <p><strong>Name:</strong> ${user.name} (@${user.username})</p>
+                                <p><strong>UID:</strong> ${user.uid}</p>
+                                <p><strong>Balance:</strong> BDT ${user.currentBalance.toFixed(2)}</p>
+                                <p><strong>Total Earnings:</strong> BDT ${user.totalEarnings.toFixed(2)}</p>
+                                <p><strong>Ads Watched:</strong> ${user.adsWatched}</p>
+                            </div>
+                        `;
+                        adminUserList.appendChild(li);
                     });
                 }
             }
@@ -1061,10 +1244,10 @@
 
                 if (lastResetDate !== today) {
                     // It's a new day, reset tasks
-                    user.todayTasksCompleted = 0;
+                    currentUser.todayTasksCompleted = 0;
                     // Shift weekly activity and add 0 for today
-                    user.weeklyActivity.shift(); // Remove oldest day
-                    user.weeklyActivity.push(0); // Add today's 0 tasks
+                    currentUser.weeklyActivity.shift(); // Remove oldest day
+                    currentUser.weeklyActivity.push(0); // Add today's 0 tasks
                     localStorage.setItem('lastResetDate', today);
                     updateUI(); // Refresh UI after reset
                     console.log("Daily tasks reset!");
@@ -1073,18 +1256,28 @@
 
             // Initial load
             // Fetch Telegram user info on load if a Telegram ID is set
-            if (user.telegramId) {
-                const telegramData = await fetchTelegramUserInfo(user.telegramId);
+            if (currentUser.telegramId) {
+                const telegramData = await fetchTelegramUserInfo(currentUser.telegramId);
                 if (telegramData) {
-                    user.name = telegramData.name;
-                    user.username = telegramData.username;
-                    user.profilePic = telegramData.profilePicUrl;
+                    currentUser.name = telegramData.name;
+                    currentUser.username = telegramData.username;
+                    currentUser.profilePic = telegramData.profilePicUrl;
                     // Update specific elements if needed before general UI update
-                    document.getElementById('profile-pic-large').src = user.profilePic;
+                    document.getElementById('profile-pic-large').src = currentUser.profilePic;
                 } else {
                     console.warn("Could not fetch Telegram user info or user not linked.");
                 }
             }
+
+            // Ensure the current user in 'allUsers' array is up-to-date with 'currentUser' object
+            // This is important for admin panel's user list to show correct details for the active user
+            const currentUsersIndex = allUsers.findIndex(u => u.uid === currentUser.uid);
+            if (currentUsersIndex > -1) {
+                allUsers[currentUsersIndex] = currentUser;
+            } else {
+                allUsers.push(currentUser); // Add if not already there (e.g., first run)
+            }
+
 
             checkDailyReset();
             updateUI();
