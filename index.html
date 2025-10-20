@@ -1,0 +1,1094 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shohoj World BD</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Poppins', sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #f0f2f5;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            color: #333;
+        }
+
+        .app-container {
+            width: 100%;
+            max-width: 375px; /* Typical phone width */
+            height: 100vh; /* Full viewport height for phone feel */
+            background-color: #fff;
+            box-shadow: 0 0 20px rgba(0, 0, 0, 0.1);
+            border-radius: 10px;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .app-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px;
+            background: linear-gradient(to right, #6a11cb, #2575fc); /* Gradient similar to screenshots */
+            color: #fff;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+            position: relative;
+            z-index: 10;
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+        }
+
+        .back-icon {
+            font-size: 24px;
+            margin-right: 10px;
+            cursor: pointer;
+        }
+
+        .header-left h3 {
+            margin: 0;
+            font-size: 18px;
+            font-weight: 600;
+        }
+
+        .header-right .icon {
+            margin-left: 15px;
+            font-size: 20px;
+            cursor: pointer;
+        }
+
+        .app-main {
+            flex-grow: 1;
+            overflow-y: auto;
+            padding: 15px;
+            background-color: #f8f9fa;
+            position: relative;
+        }
+
+        .app-section {
+            display: none;
+            animation: fadeIn 0.3s ease-in-out;
+        }
+
+        .app-section.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .profile-info-header {
+            display: flex;
+            align-items: center;
+            background-color: #fff;
+            padding: 10px 15px;
+            margin-bottom: 15px;
+            border-radius: 8px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        }
+
+        .profile-info-header .profile-pic-small {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            margin-right: 10px;
+            object-fit: cover;
+            border: 2px solid #6a11cb;
+        }
+
+        .profile-info-header .user-name-header {
+            font-weight: 600;
+            margin: 0;
+            font-size: 16px;
+            color: #333;
+        }
+
+        .profile-info-header .balance-header {
+            font-size: 14px;
+            color: #555;
+            margin: 0;
+        }
+
+
+        .welcome-banner {
+            background-color: #fff;
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 15px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+        }
+
+        .greeting-message {
+            font-size: 14px;
+            color: #666;
+            margin-bottom: 15px;
+            text-align: center;
+            border-bottom: 1px solid #eee;
+            padding-bottom: 10px;
+        }
+
+        .welcome-box {
+            background: linear-gradient(45deg, #a721d6, #5d46c8); /* A gradient similar to screenshots */
+            color: #fff;
+            border-radius: 8px;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .welcome-box h3 {
+            margin-top: 0;
+            font-size: 20px;
+            font-weight: 600;
+        }
+
+        .welcome-box p {
+            font-size: 14px;
+            margin-bottom: 20px;
+        }
+
+        .gradient-button {
+            background: linear-gradient(to right, #6a11cb, #2575fc);
+            color: #fff;
+            border: none;
+            border-radius: 25px;
+            padding: 12px 25px;
+            font-size: 16px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+        }
+
+        .gradient-button:hover {
+            opacity: 0.9;
+            transform: translateY(-2px);
+        }
+
+        .gradient-button.disabled-button {
+            background: #ccc;
+            cursor: not-allowed;
+            opacity: 0.7;
+            box-shadow: none;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .stat-box {
+            background-color: #fff;
+            border-radius: 10px;
+            padding: 15px;
+            text-align: center;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+        }
+
+        .stat-icon {
+            font-size: 30px;
+            margin-bottom: 10px;
+            display: block;
+        }
+
+        .stat-amount {
+            font-size: 20px;
+            font-weight: 700;
+            color: #333;
+            margin: 0;
+        }
+
+        .stat-label {
+            font-size: 13px;
+            color: #777;
+            margin: 5px 0 0;
+        }
+
+        .section-title {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 15px;
+            color: #333;
+        }
+
+        .card {
+            background-color: #fff;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 15px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+        }
+
+        .earn-progress-card .progress-details {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 10px;
+            margin-bottom: 20px;
+            font-size: 14px;
+            color: #555;
+        }
+
+        .weekly-activity-card {
+            text-align: center;
+        }
+
+        .weekly-activity-card p {
+            font-weight: 600;
+            margin-bottom: 20px;
+            font-size: 16px;
+        }
+
+        .chart-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .bar-chart {
+            display: flex;
+            justify-content: space-around;
+            align-items: flex-end; /* Bars start from the bottom */
+            width: 100%;
+            height: 100px; /* Fixed height for the chart area */
+            border-bottom: 1px solid #eee;
+            padding-bottom: 5px;
+        }
+
+        .bar {
+            width: 8%; /* Adjust width for 7 bars */
+            background-color: #2575fc;
+            border-radius: 3px 3px 0 0;
+            transition: height 0.5s ease-out;
+        }
+
+        .bar.active-day {
+            background-color: #6a11cb; /* Highlight today's bar */
+        }
+
+        .chart-labels {
+            display: flex;
+            justify-content: space-around;
+            width: 100%;
+            margin-top: 5px;
+            font-size: 12px;
+            color: #777;
+        }
+
+        .withdraw-card .available-balance {
+            font-size: 24px;
+            font-weight: 700;
+            color: #6a11cb;
+            margin-top: 10px;
+            margin-bottom: 25px;
+            text-align: center;
+        }
+
+        .new-withdrawal-request h4 {
+            margin-top: 0;
+            margin-bottom: 15px;
+            font-size: 18px;
+            color: #333;
+        }
+
+        .new-withdrawal-request label {
+            display: block;
+            font-size: 14px;
+            color: #555;
+            margin-bottom: 5px;
+        }
+
+        .new-withdrawal-request input[type="number"],
+        .new-withdrawal-request input[type="text"],
+        .new-withdrawal-request select {
+            width: calc(100% - 20px);
+            padding: 10px;
+            margin-bottom: 15px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 16px;
+            box-sizing: border-box;
+        }
+
+        .new-withdrawal-request select {
+            background-color: #f9f9f9;
+        }
+
+        .profile-details-card {
+            text-align: center;
+            padding-top: 30px;
+            position: relative;
+            margin-top: 20px;
+        }
+
+        .profile-details-card .profile-pic-large {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 4px solid #6a11cb;
+            position: absolute;
+            top: -40px; /* Pull it up above the card */
+            left: 50%;
+            transform: translateX(-50%);
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+
+        .profile-details-card .profile-name {
+            margin-top: 40px; /* Adjust for image */
+            font-size: 20px;
+            font-weight: 700;
+            color: #333;
+        }
+
+        .profile-details-card .profile-username {
+            font-size: 14px;
+            color: #777;
+            margin-top: -5px;
+            margin-bottom: 20px;
+        }
+
+        .profile-stats-card p {
+            display: flex;
+            justify-content: space-between;
+            font-size: 15px;
+            margin-bottom: 10px;
+            border-bottom: 1px dashed #eee;
+            padding-bottom: 8px;
+        }
+
+        .profile-stats-card p:last-child {
+            border-bottom: none;
+            margin-bottom: 0;
+            padding-bottom: 0;
+        }
+
+        .profile-stats-card .stat-value {
+            font-weight: 600;
+            color: #555;
+        }
+
+        .admin-panel-card {
+            text-align: center;
+        }
+
+        .admin-panel-button {
+            background-color: #e0e0e0;
+            color: #333;
+            border: none;
+            border-radius: 25px;
+            padding: 10px 20px;
+            font-size: 15px;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+        }
+
+        .admin-panel-button:hover {
+            background-color: #d0d0d0;
+        }
+
+
+        .app-footer {
+            display: flex;
+            justify-content: space-around;
+            padding: 10px 0;
+            border-top: 1px solid #eee;
+            background-color: #fff;
+            box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.05);
+            z-index: 10;
+        }
+
+        .footer-item {
+            text-align: center;
+            flex: 1;
+            color: #777;
+            font-size: 12px;
+            cursor: pointer;
+            transition: color 0.3s ease;
+        }
+
+        .footer-item.active {
+            color: #6a11cb;
+        }
+
+        .footer-item:hover {
+            color: #2575fc;
+        }
+
+        .footer-icon {
+            font-size: 22px;
+            display: block;
+            margin-bottom: 3px;
+        }
+
+        /* Popup Overlay */
+        .popup-overlay {
+            display: none; /* Hidden by default */
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.6);
+            justify-content: center;
+            align-items: center;
+            z-index: 100;
+        }
+
+        .popup-overlay.active {
+            display: flex;
+        }
+
+        .popup-content {
+            background-color: #fff;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+            text-align: center;
+            max-width: 300px;
+            width: 90%;
+        }
+
+        .popup-content h3 {
+            margin-top: 0;
+            color: #333;
+            font-size: 20px;
+            margin-bottom: 20px;
+        }
+
+        .popup-content input[type="password"],
+        .popup-content input[type="text"],
+        .popup-content input[type="number"] {
+            width: calc(100% - 20px);
+            padding: 10px;
+            margin-bottom: 15px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 16px;
+            box-sizing: border-box;
+        }
+
+        .popup-content .gradient-button,
+        .popup-content .cancel-button {
+            width: 100%;
+            margin-top: 10px;
+        }
+
+        .popup-content .cancel-button {
+            background-color: #ccc;
+            color: #333;
+            box-shadow: none;
+        }
+        .popup-content .cancel-button:hover {
+            background-color: #bbb;
+        }
+
+        #withdrawal-requests-list {
+            list-style: none;
+            padding: 0;
+            margin-top: 20px;
+            text-align: left;
+            max-height: 150px;
+            overflow-y: auto;
+            border-top: 1px solid #eee;
+            padding-top: 15px;
+        }
+
+        #withdrawal-requests-list li {
+            background-color: #f9f9f9;
+            border: 1px solid #eee;
+            border-radius: 5px;
+            padding: 10px;
+            margin-bottom: 8px;
+            font-size: 14px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        #withdrawal-requests-list li button {
+            background-color: #dc3545;
+            color: white;
+            border: none;
+            padding: 5px 10px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 12px;
+        }
+        #withdrawal-requests-list li button.approve {
+            background-color: #28a745;
+            margin-right: 5px;
+        }
+
+        #withdrawal-requests-list li .request-details {
+            flex-grow: 1;
+        }
+
+        #withdrawal-requests-list li .request-details p {
+            margin: 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <header class="app-header">
+            <div class="header-left">
+                <span class="back-icon">&times;</span>
+                <h3>Shohoj World BD</h3>
+            </div>
+            <div class="header-right">
+                <span class="icon">&#x1F514;</span>
+                <span class="icon">&#x22EE;</span>
+            </div>
+        </header>
+
+        <main class="app-main">
+            <!-- Home Section -->
+            <section id="home-section" class="app-section active">
+                <div class="profile-info-header">
+                    <img src="https://via.placeholder.com/40" alt="Profile Picture" class="profile-pic-small">
+                    <div>
+                        <p class="user-name-header"></p>
+                        <p class="balance-header">BDT 0.00</p>
+                    </div>
+                </div>
+                <div class="welcome-banner">
+                    <p class="greeting-message">আসসালামু আলাইকুম আমাদের বটে আপনাকে স্বাগতম নিয়ম মেনে কাজ করুন!</p>
+                    <div class="welcome-box">
+                        <h3>Welcome, <span id="welcome-username"></span>!</h3>
+                        <p>Ready to boost your earnings?</p>
+                        <button class="gradient-button" onclick="changeSection('earn')">Start Earning Now &#x27A4;</button>
+                    </div>
+                </div>
+
+                <div class="stats-grid">
+                    <div class="stat-box">
+                        <span class="stat-icon">&#x1F4B8;</span>
+                        <p class="stat-amount">BDT <span id="home-total-earnings">0.00</span></p>
+                        <p class="stat-label">Total Earnings</p>
+                    </div>
+                    <div class="stat-box">
+                        <span class="stat-icon">&#x1F441;</span>
+                        <p class="stat-amount"><span id="home-ads-watched">0</span></p>
+                        <p class="stat-label">Ads Watched</p>
+                    </div>
+                    <div class="stat-box">
+                        <span class="stat-icon">&#x1F465;</span>
+                        <p class="stat-amount"><span id="home-referrals">0</span></p>
+                        <p class="stat-label">Your Referrals</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Earn Section -->
+            <section id="earn-section" class="app-section">
+                <div class="profile-info-header">
+                    <img src="https://via.placeholder.com/40" alt="Profile Picture" class="profile-pic-small">
+                    <div>
+                        <p class="user-name-header"></p>
+                        <p class="balance-header">BDT <span id="earn-header-balance">0.00</span></p>
+                    </div>
+                </div>
+                <div class="section-title">Earn Rewards</div>
+
+                <div class="card earn-progress-card">
+                    <p>Today's Progress</p>
+                    <div class="progress-details">
+                        <span id="completed-tasks">Completed: 0</span>
+                        <span id="total-tasks">Total Tasks: 50</span>
+                    </div>
+                    <button id="watch-ad-button" class="gradient-button active-button">Watch Ad & Earn &#x25B6;</button>
+                </div>
+
+                <div class="card weekly-activity-card">
+                    <p>সাপ্তাহিক কার্যকলাপ</p>
+                    <div class="chart-container">
+                        <div class="bar-chart">
+                            <div class="bar" style="height: 0%;" data-day="Sun"></div>
+                            <div class="bar" style="height: 0%;" data-day="Mon"></div>
+                            <div class="bar" style="height: 0%;" data-day="Tue"></div>
+                            <div class="bar" style="height: 0%;" data-day="Wed"></div>
+                            <div class="bar" style="height: 0%;" data-day="Thu"></div>
+                            <div class="bar" style="height: 0%;" data-day="Fri"></div>
+                            <div class="bar active-day" style="height: 0%;" data-day="আজ"></div>
+                        </div>
+                        <div class="chart-labels">
+                            <span>রবি</span>
+                            <span>সোম</span>
+                            <span>মঙ্গল</span>
+                            <span>বুধ</span>
+                            <span>বৃহ</span>
+                            <span>শুক্র</span>
+                            <span>আজ</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Withdraw Section -->
+            <section id="withdraw-section" class="app-section">
+                <div class="profile-info-header">
+                    <img src="https://via.placeholder.com/40" alt="Profile Picture" class="profile-pic-small">
+                    <div>
+                        <p class="user-name-header"></p>
+                        <p class="balance-header">BDT <span id="withdraw-header-balance">0.00</span></p>
+                    </div>
+                </div>
+                <div class="section-title">Withdraw Funds</div>
+                <div class="card withdraw-card">
+                    <p>Available Balance</p>
+                    <p class="available-balance">BDT <span id="available-balance-amount">0.00</span></p>
+
+                    <div class="new-withdrawal-request">
+                        <h4>New Withdrawal Request</h4>
+                        <label for="method">Method</label>
+                        <select id="method" disabled>
+                            <option value="nagad">NAGAD ONLY</option>
+                        </select>
+                        <label for="amount">Amount (Minimum BDT 10)</label>
+                        <input type="number" id="amount" placeholder="Enter amount to withdraw">
+                        <label for="address">Number</label>
+                        <input type="text" id="address" placeholder="Enter your wallet number">
+                        <button class="gradient-button">Submit Request &#x27A4;</button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Profile Section -->
+            <section id="profile-section" class="app-section">
+                <div class="profile-info-header">
+                    <img src="https://via.placeholder.com/40" alt="Profile Picture" class="profile-pic-small">
+                    <div>
+                        <p class="user-name-header"></p>
+                        <p class="balance-header">BDT <span id="profile-header-balance">0.00</span></p>
+                    </div>
+                </div>
+                <div class="section-title">My Profile</div>
+                <div class="card profile-details-card">
+                    <img src="https://via.placeholder.com/80" alt="Profile Picture" class="profile-pic-large" id="profile-pic-large">
+                    <p class="profile-name" id="profile-name"></p>
+                    <p class="profile-username" id="profile-username"></p>
+                </div>
+                <div class="card profile-stats-card">
+                    <p>Current Balance: <span class="stat-value">BDT <span id="profile-current-balance">0.00</span></span></p>
+                    <p>Total Earnings: <span class="stat-value">BDT <span id="profile-total-earnings">0.00</span></span></p>
+                    <p>Total Ads Watched: <span class="stat-value"><span id="profile-total-ads">0</span></span></p>
+                    <p>Total Referrals: <span class="stat-value"><span id="profile-total-referrals">0</span></span></p>
+                    <p>User ID (UID): <span class="stat-value" id="profile-uid">UID-XXXXX</span></p>
+                </div>
+
+                <div class="card admin-panel-card">
+                    <button class="admin-panel-button" onclick="showAdminPanel()">Admin Panel</button>
+                </div>
+            </section>
+
+            <!-- Admin Panel Popup -->
+            <div id="admin-panel-popup" class="popup-overlay">
+                <div class="popup-content">
+                    <h3>Admin Panel Login</h3>
+                    <input type="password" id="admin-password" placeholder="Enter password">
+                    <p id="admin-error-message" style="color: red;"></p>
+                    <button class="gradient-button" onclick="loginAdmin()">Login</button>
+                    <button class="cancel-button" onclick="hideAdminPanel()">Cancel</button>
+                </div>
+            </div>
+
+            <!-- Admin Panel Interface (Inside a hidden div) -->
+            <div id="admin-interface" class="popup-overlay">
+                <div class="popup-content">
+                    <h3>Admin Actions</h3>
+                    <input type="text" id="admin-uid-input" placeholder="User UID">
+                    <input type="number" id="admin-balance-amount" placeholder="Amount to add (BDT)">
+                    <button class="gradient-button" onclick="addBalanceToUser()">Add Balance</button>
+                    <h4>Withdrawal Requests</h4>
+                    <ul id="withdrawal-requests-list">
+                        <!-- Withdrawal requests will appear here -->
+                        <li>No pending requests.</li>
+                    </ul>
+                    <button class="cancel-button" onclick="hideAdminInterface()">Close Admin</button>
+                </div>
+            </div>
+
+        </main>
+
+        <footer class="app-footer">
+            <div class="footer-item active" data-section="home">
+                <span class="footer-icon">&#x2302;</span>
+                <p>Home</p>
+            </div>
+            <div class="footer-item" data-section="earn">
+                <span class="footer-icon">&#x1F4B2;</span>
+                <p>Earn</p>
+            </div>
+            <div class="footer-item" data-section="refer">
+                <span class="footer-icon">&#x1F465;</span>
+                <p>Refer</p>
+            </div>
+            <div class="footer-item" data-section="withdraw">
+                <span class="footer-icon">&#x1F4B3;</span>
+                <p>Withdraw</p>
+            </div>
+            <div class="footer-item" data-section="profile">
+                <span class="footer-icon">&#x1F464;</span>
+                <p>Profile</p>
+            </div>
+        </footer>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', async () => {
+            const appSections = document.querySelectorAll('.app-section');
+            const footerItems = document.querySelectorAll('.footer-item');
+            const watchAdButton = document.getElementById('watch-ad-button');
+            const completedTasksSpan = document.getElementById('completed-tasks');
+            const totalTasksSpan = document.getElementById('total-tasks');
+            const homeTotalEarnings = document.getElementById('home-total-earnings');
+            const homeAdsWatched = document.getElementById('home-ads-watched');
+            const earnHeaderBalance = document.getElementById('earn-header-balance');
+            const withdrawHeaderBalance = document.getElementById('withdraw-header-balance');
+            const availableBalanceAmount = document.getElementById('available-balance-amount');
+            const profileHeaderBalance = document.getElementById('profile-header-balance');
+            const profileCurrentBalance = document.getElementById('profile-current-balance');
+            const profileTotalEarnings = document.getElementById('profile-total-earnings');
+            const profileTotalAds = document.getElementById('profile-total-ads');
+            const adminPanelPopup = document.getElementById('admin-panel-popup');
+            const adminInterface = document.getElementById('admin-interface');
+            const adminPasswordInput = document.getElementById('admin-password');
+            const adminErrorMessage = document.getElementById('admin-error-message');
+            const withdrawalRequestsList = document.getElementById('withdrawal-requests-list');
+
+            // --- Static Data (In a real app, this would come from a backend/database) ---
+            let user = {
+                name: "Loading...", // Will be updated from Telegram
+                username: "loadinguser", // Will be updated from Telegram
+                profilePic: "https://via.placeholder.com/80", // Default, will be updated from Telegram
+                uid: "UID-" + Math.random().toString(36).substring(2, 7).toUpperCase(), // Generate a simple UID
+                telegramId: "5697990319", // Your Telegram User ID
+                currentBalance: 0.00,
+                totalEarnings: 0.00,
+                adsWatched: 0,
+                referrals: 0,
+                todayTasksCompleted: 0,
+                dailyTaskLimit: 50,
+                weeklyActivity: [0, 0, 0, 0, 0, 0, 0] // Sun, Mon, Tue, Wed, Thu, Fri, Sat (today)
+            };
+            const ADMIN_PASS = "Mahi01715412";
+            let pendingWithdrawals = [];
+            // --- End Static Data ---
+
+            // Function to fetch Telegram user info from a *hypothetical* backend
+            async function fetchTelegramUserInfo(telegramId) {
+                // --- IMPORTANT: This is a client-side placeholder. ---
+                // In a real application, you would make an API call to YOUR OWN backend server here.
+                // Your backend server would then use the Telegram Bot API (with your token)
+                // to get user info for the provided telegramId.
+
+                // Example of a hypothetical backend API call:
+                // const response = await fetch(`/api/telegram-user-info?id=${telegramId}`);
+                // const data = await response.json();
+                // return data; // Expected: { name: "...", username: "...", profilePicUrl: "..." }
+
+                console.log(`Simulating fetching Telegram info for ID: ${telegramId}`);
+
+                // Simulate a delay and return mock data for demonstration
+                return new Promise(resolve => {
+                    setTimeout(() => {
+                        // This data should come from your backend after interacting with Telegram API
+                        if (telegramId === "5697990319") { // Replace with actual logic to match user ID
+                            resolve({
+                                name: "A M IMRAN",
+                                username: "IMRANLabBD",
+                                profilePicUrl: "https://i.ibb.co/V35m04J/imran.jpg" // Example picture, replace with actual
+                            });
+                        } else {
+                            resolve(null); // User not found or not connected
+                        }
+                    }, 1000);
+                });
+            }
+
+            function updateUI() {
+                // Update header info across sections
+                document.querySelectorAll('.user-name-header').forEach(el => el.textContent = user.name);
+                document.querySelectorAll('.profile-pic-small').forEach(el => el.src = user.profilePic);
+
+                // Home Section
+                homeTotalEarnings.textContent = user.totalEarnings.toFixed(2);
+                homeAdsWatched.textContent = user.adsWatched;
+                document.getElementById('home-referrals').textContent = user.referrals;
+                document.getElementById('welcome-username').textContent = user.name;
+
+                // Earn Section
+                earnHeaderBalance.textContent = user.currentBalance.toFixed(2);
+                completedTasksSpan.textContent = `Completed: ${user.todayTasksCompleted}`;
+                totalTasksSpan.textContent = `Total Tasks: ${user.dailyTaskLimit}`;
+                if (user.todayTasksCompleted >= user.dailyTaskLimit) {
+                    watchAdButton.classList.remove('active-button');
+                    watchAdButton.classList.add('disabled-button');
+                    watchAdButton.textContent = 'Tasks Completed Today!';
+                    watchAdButton.disabled = true;
+                } else {
+                    watchAdButton.classList.add('active-button');
+                    watchAdButton.classList.remove('disabled-button');
+                    watchAdButton.textContent = 'Watch Ad & Earn ▶';
+                    watchAdButton.disabled = false;
+                }
+                updateWeeklyChart();
+
+                // Withdraw Section
+                withdrawHeaderBalance.textContent = user.currentBalance.toFixed(2);
+                availableBalanceAmount.textContent = user.currentBalance.toFixed(2);
+
+                // Profile Section
+                profileHeaderBalance.textContent = user.currentBalance.toFixed(2);
+                document.getElementById('profile-pic-large').src = user.profilePic; // Assuming a large profile pic element
+                document.getElementById('profile-name').textContent = user.name;
+                document.getElementById('profile-username').textContent = `@${user.username}`;
+                document.getElementById('profile-current-balance').textContent = user.currentBalance.toFixed(2);
+                document.getElementById('profile-total-earnings').textContent = user.totalEarnings.toFixed(2);
+                document.getElementById('profile-total-ads').textContent = user.adsWatched;
+                document.getElementById('profile-total-referrals').textContent = user.referrals;
+                document.getElementById('profile-uid').textContent = user.uid;
+
+                // Update admin panel withdrawal requests
+                updateAdminWithdrawalRequests();
+            }
+
+            function updateWeeklyChart() {
+                const bars = document.querySelectorAll('.bar-chart .bar');
+                const todayIndex = new Date().getDay(); // 0 for Sunday, 6 for Saturday
+
+                bars.forEach((bar, index) => {
+                    const heightPercentage = (user.weeklyActivity[index] / user.dailyTaskLimit) * 100;
+                    bar.style.height = `${Math.min(heightPercentage, 100)}%`; // Cap at 100%
+                    // bar.textContent = user.weeklyActivity[index] > 0 ? user.weeklyActivity[index] : ''; // Show count on bar if > 0
+
+                    // Highlight today's bar
+                    if (index === todayIndex) {
+                        bar.classList.add('active-day');
+                    } else {
+                        bar.classList.remove('active-day');
+                    }
+                });
+            }
+
+            // Function to change active section
+            window.changeSection = (sectionId) => {
+                appSections.forEach(section => {
+                    section.classList.remove('active');
+                });
+                document.getElementById(`${sectionId}-section`).classList.add('active');
+
+                footerItems.forEach(item => {
+                    if (item.dataset.section === sectionId) {
+                        item.classList.add('active');
+                    } else {
+                        item.classList.remove('active');
+                    }
+                });
+                updateUI(); // Update UI every time section changes
+            };
+
+            // Footer navigation
+            footerItems.forEach(item => {
+                item.addEventListener('click', () => {
+                    const section = item.dataset.section;
+                    changeSection(section);
+                });
+            });
+
+            // "Watch Ad & Earn" functionality
+            watchAdButton.addEventListener('click', () => {
+                if (user.todayTasksCompleted < user.dailyTaskLimit) {
+                    user.todayTasksCompleted++;
+                    user.adsWatched++;
+                    user.currentBalance += 0.1; // 0.1 BDT per ad
+                    user.totalEarnings += 0.1;
+
+                    // Update today's activity in weekly chart
+                    const todayIndex = new Date().getDay();
+                    user.weeklyActivity[todayIndex] = user.todayTasksCompleted;
+
+                    updateUI();
+                }
+            });
+
+            // Admin Panel Functions
+            window.showAdminPanel = () => {
+                adminPanelPopup.classList.add('active');
+                adminPasswordInput.value = '';
+                adminErrorMessage.textContent = '';
+            };
+
+            window.hideAdminPanel = () => {
+                adminPanelPopup.classList.remove('active');
+            };
+
+            window.loginAdmin = () => {
+                if (adminPasswordInput.value === ADMIN_PASS) {
+                    hideAdminPanel();
+                    adminInterface.classList.add('active');
+                    updateAdminWithdrawalRequests(); // Load requests on login
+                } else {
+                    adminErrorMessage.textContent = "Incorrect password.";
+                }
+            };
+
+            window.hideAdminInterface = () => {
+                adminInterface.classList.remove('active');
+            };
+
+            window.addBalanceToUser = () => {
+                const uid = document.getElementById('admin-uid-input').value.trim();
+                const amount = parseFloat(document.getElementById('admin-balance-amount').value);
+
+                // In a real application, you'd find the user by UID in your database
+                // For this static example, we'll just modify the current user if UID matches
+                if (uid === user.uid && !isNaN(amount) && amount > 0) {
+                    user.currentBalance += amount;
+                    user.totalEarnings += amount; // Assuming added balance also counts towards total earnings
+                    alert(`Added ${amount.toFixed(2)} BDT to user ${uid} (Client-side demo only).`);
+                    document.getElementById('admin-uid-input').value = '';
+                    document.getElementById('admin-balance-amount').value = '';
+                    updateUI();
+                } else {
+                    alert('Invalid UID or amount. (Only current user UID works in this demo)');
+                }
+            };
+
+            // Simulate withdrawal request (in a real app this would go to a backend)
+            document.querySelector('#withdraw-section .gradient-button').addEventListener('click', () => {
+                const amount = parseFloat(document.getElementById('amount').value);
+                const number = document.getElementById('address').value.trim();
+
+                if (isNaN(amount) || amount < 10) {
+                    alert('Minimum withdrawal amount is BDT 10.');
+                    return;
+                }
+                if (user.currentBalance < amount) {
+                    alert('Insufficient balance.');
+                    return;
+                }
+                if (!number) {
+                    alert('Please enter your wallet number.');
+                    return;
+                }
+
+                user.currentBalance -= amount; // Deduct immediately for demo
+                const withdrawalId = 'WDR-' + Date.now();
+                pendingWithdrawals.push({
+                    id: withdrawalId,
+                    uid: user.uid,
+                    amount: amount.toFixed(2),
+                    method: 'NAGAD',
+                    number: number,
+                    timestamp: new Date().toLocaleString()
+                });
+                alert(`Withdrawal request for BDT ${amount.toFixed(2)} submitted successfully!`);
+                document.getElementById('amount').value = '';
+                document.getElementById('address').value = '';
+                updateUI(); // Update balances
+                updateAdminWithdrawalRequests(); // Admin panel gets notification (in demo, it's just updated list)
+            });
+
+            function updateAdminWithdrawalRequests() {
+                if (withdrawalRequestsList) {
+                    withdrawalRequestsList.innerHTML = ''; // Clear existing requests
+                    if (pendingWithdrawals.length === 0) {
+                        withdrawalRequestsList.innerHTML = '<li>No pending requests.</li>';
+                        return;
+                    }
+                    pendingWithdrawals.forEach(req => {
+                        const li = document.createElement('li');
+                        li.innerHTML = `
+                            <div class="request-details">
+                                <p><strong>UID:</strong> ${req.uid}</p>
+                                <p><strong>Amount:</strong> BDT ${req.amount}</p>
+                                <p><strong>Method:</strong> ${req.method} (${req.number})</p>
+                                <p><strong>Time:</strong> ${req.timestamp}</p>
+                            </div>
+                            <div>
+                                <button class="approve" data-id="${req.id}">Approve</button>
+                                <button class="reject" data-id="${req.id}">Reject</button>
+                            </div>
+                        `;
+                        withdrawalRequestsList.appendChild(li);
+                    });
+
+                    withdrawalRequestsList.querySelectorAll('.approve').forEach(button => {
+                        button.addEventListener('click', (e) => {
+                            const idToApprove = e.target.dataset.id;
+                            pendingWithdrawals = pendingWithdrawals.filter(req => req.id !== idToApprove);
+                            alert(`Withdrawal ${idToApprove} approved! (No actual money transfer in demo)`);
+                            updateAdminWithdrawalRequests();
+                        });
+                    });
+
+                    withdrawalRequestsList.querySelectorAll('.reject').forEach(button => {
+                        button.addEventListener('click', (e) => {
+                            const idToReject = e.target.dataset.id;
+                            // In a real app, you might re-add the balance to the user
+                            const rejectedReq = pendingWithdrawals.find(req => req.id === idToReject);
+                            if (rejectedReq) {
+                                 // Simulate refunding balance
+                                // user.currentBalance += parseFloat(rejectedReq.amount);
+                                // user.totalEarnings += parseFloat(rejectedReq.amount); // Adjust if necessary
+                            }
+                            pendingWithdrawals = pendingWithdrawals.filter(req => req.id !== idToReject);
+                            alert(`Withdrawal ${idToReject} rejected! (Balance needs manual refunding in demo)`);
+                            updateAdminWithdrawalRequests();
+                            updateUI(); // Reflect any balance changes
+                        });
+                    });
+                }
+            }
+
+
+            // Daily reset for tasks (client-side simulation, needs server-side for accuracy)
+            function checkDailyReset() {
+                const lastResetDate = localStorage.getItem('lastResetDate');
+                const today = new Date().toDateString(); // e.g., "Mon Jan 01 2024"
+
+                if (lastResetDate !== today) {
+                    // It's a new day, reset tasks
+                    user.todayTasksCompleted = 0;
+                    // Shift weekly activity and add 0 for today
+                    user.weeklyActivity.shift(); // Remove oldest day
+                    user.weeklyActivity.push(0); // Add today's 0 tasks
+                    localStorage.setItem('lastResetDate', today);
+                    updateUI(); // Refresh UI after reset
+                    console.log("Daily tasks reset!");
+                }
+            }
+
+            // Initial load
+            // Fetch Telegram user info on load if a Telegram ID is set
+            if (user.telegramId) {
+                const telegramData = await fetchTelegramUserInfo(user.telegramId);
+                if (telegramData) {
+                    user.name = telegramData.name;
+                    user.username = telegramData.username;
+                    user.profilePic = telegramData.profilePicUrl;
+                    // Update specific elements if needed before general UI update
+                    document.getElementById('profile-pic-large').src = user.profilePic;
+                } else {
+                    console.warn("Could not fetch Telegram user info or user not linked.");
+                }
+            }
+
+            checkDailyReset();
+            updateUI();
+        });
+    </script>
+</body>
+</html>
